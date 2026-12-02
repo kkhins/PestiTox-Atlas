@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PestiTox Atlas — A Global Atlas of Pesticide Use & Ecotoxicity</title>
+  <link rel="stylesheet" href="styles.css?v=20261202f" />
+</head>
+<body>
+  <!-- 极简科研纸面导航栏（精简高频入口 + 二级菜单 + 小屏折叠菜单） -->
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="brand" onclick="navigate('home')" aria-label="返回 PestiTox Atlas 首页">
+        <svg class="brand-globe" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+          <circle cx="18" cy="18" r="14"/>
+          <ellipse cx="18" cy="18" rx="6.2" ry="14"/>
+          <line x1="4" y1="18" x2="32" y2="18"/>
+          <path d="M6.5 11.5C11 13.2 25 13.2 29.5 11.5"/>
+          <path d="M6.5 24.5C11 22.8 25 22.8 29.5 24.5"/>
+        </svg>
+        <span style="text-align:left;">
+          <span class="brand-name font-editorial" style="display:block;">PestiTox Atlas</span>
+          <span class="brand-tag" style="display:block;" data-i18n="brand_tag">A Global Atlas of Pesticide Use & Ecotoxicity</span>
+        </span>
+      </button>
+
+      <nav class="main-nav" aria-label="主导航">
+        <button type="button" class="nav-link active" data-page="home" onclick="navigate('home')" data-i18n="nav_home">首页</button>
+        <button type="button" class="nav-link" data-page="atlas" onclick="navigate('atlas')" data-i18n="nav_atlas">全球图谱</button>
+        <button type="button" class="nav-link" data-page="regions" onclick="navigate('regions')" data-i18n="nav_regions">国家档案</button>
+        <button type="button" class="nav-link" data-page="profile" onclick="navigate('profile')" data-i18n="nav_profile">农药档案</button>
+        <button type="button" class="nav-link" data-page="database" onclick="navigate('database')" data-i18n="nav_db">数据中心</button>
+        <button type="button" class="nav-link" data-page="compare" onclick="navigate('compare')" data-i18n="nav_compare">对比分析</button>
+        <div class="nav-more-wrap">
+          <button type="button" class="nav-link" id="nav-more-btn" aria-haspopup="true" aria-expanded="false" onclick="toggleMoreMenu(event)">
+            <span data-i18n="nav_more">更多</span> <span style="font-size:10px; opacity:0.65;">▾</span>
+          </button>
+          <div id="nav-more-menu" class="nav-dropdown" role="menu">
+            <button type="button" role="menuitem" class="nav-drop-item" data-page="methods" onclick="navigate('methods'); closeMoreMenu();" data-i18n="nav_methods">方法与规范</button>
+            <button type="button" role="menuitem" class="nav-drop-item" data-page="resources" onclick="navigate('resources'); closeMoreMenu();" data-i18n="nav_resources">文献与资源</button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="header-actions">
+        <div class="header-search-wrap">
+          <div class="header-search">
+            <input id="top-search-input" type="text" data-i18n-ph="search_short" placeholder="检索农药、国家、CAS 或物种..." oninput="handleGlobalSearch('top-search-input', 'top-search-results')" onfocus="handleGlobalSearch('top-search-input', 'top-search-results')" onkeydown="if(event.key==='Enter') submitSearchFrom('top-search-input', 'top-search-results')" />
+            <svg width="14" height="14" fill="none" stroke="#3B5246" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <div id="top-search-results" class="search-dropdown"></div>
+        </div>
+        <button type="button" class="lang-btn" id="lang-toggle-btn" onclick="toggleLang()" aria-label="切换中英文界面">EN / 中</button>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleMobileNav()" aria-label="展开或收起导航菜单" aria-expanded="false">☰</button>
+      </div>
+    </div>
+
+    <!-- 小屏幕折叠导航菜单 -->
+    <div id="mobile-nav-panel" class="mobile-nav-panel" aria-label="移动端导航">
+      <button type="button" class="mobile-nav-item" data-page="home" onclick="navigate('home'); closeMobileNav();" data-i18n="nav_home">首页</button>
+      <button type="button" class="mobile-nav-item" data-page="atlas" onclick="navigate('atlas'); closeMobileNav();" data-i18n="nav_atlas">全球图谱</button>
+      <button type="button" class="mobile-nav-item" data-page="regions" onclick="navigate('regions'); closeMobileNav();" data-i18n="nav_regions">国家档案</button>
+      <button type="button" class="mobile-nav-item" data-page="profile" onclick="navigate('profile'); closeMobileNav();" data-i18n="nav_profile">农药档案</button>
+      <button type="button" class="mobile-nav-item" data-page="database" onclick="navigate('database'); closeMobileNav();" data-i18n="nav_db">数据中心</button>
+      <button type="button" class="mobile-nav-item" data-page="compare" onclick="navigate('compare'); closeMobileNav();" data-i18n="nav_compare">对比分析</button>
+      <button type="button" class="mobile-nav-item" data-page="methods" onclick="navigate('methods'); closeMobileNav();" data-i18n="nav_methods">方法与规范</button>
+      <button type="button" class="mobile-nav-item" data-page="resources" onclick="navigate('resources'); closeMobileNav();" data-i18n="nav_resources">文献与资源</button>
+    </div>
+  </header>
+
+  <!-- 页面唯一主内容容器 <main> -->
+  <main id="main-content" class="page-main">
+    <!-- ==================== 01 首页 HOME ==================== -->
+    <section id="page-home" class="page-section active" aria-label="首页">
+      <div class="wrap hero-section">
+        <div class="hero-grid">
+          <div>
+            <div class="kicker">OPEN SCIENCE · GLOBAL DATA</div>
+            <h1 class="hero-title font-editorial" data-i18n-html="hero_title">
+              Pesticides across<br><em>a changing world.</em>
+            </h1>
+            <p class="hero-desc" data-i18n="hero_desc">
+              探索全球农药施用格局、环境水体赋存、监管历史演变与生态毒理效应，支持从农药或国家/地区双向溯源科学证据。
+            </p>
+            <div class="hero-search-pill">
+              <svg width="16" height="16" fill="none" stroke="#7C8D83" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="hero-search-input" type="text" data-i18n-ph="hero_search_ph" placeholder="检索毒死蜱、草甘膦、美国、欧盟、中国、AMPA..." oninput="handleGlobalSearch('hero-search-input', 'hero-search-results')" onfocus="handleGlobalSearch('hero-search-input', 'hero-search-results')" onkeydown="if(event.key==='Enter') submitSearchFrom('hero-search-input', 'hero-search-results')" />
+              <button type="button" class="hero-go-btn" onclick="submitSearchFrom('hero-search-input', 'hero-search-results')" aria-label="执行搜索或前往首条匹配结果">→</button>
+              <div id="hero-search-results" class="search-dropdown"></div>
+            </div>
+          </div>
+
+          <div class="hero-map-stage">
+            <div class="hero-map-frame">
+              <div id="hero-map-wrap" class="map-canvas-wrap" style="max-width:none;">
+                <svg id="hero-choropleth" class="choropleth-svg" viewBox="0 0 960 470" aria-label="全球农药数据交互式热图"></svg>
+              </div>
+              <div class="glass-panel map-zoom-controls" style="left:8px; bottom:12px;">
+                <button type="button" onclick="zoomMap('hero', 0.14)" aria-label="放大首页地图">+</button>
+                <button type="button" onclick="zoomMap('hero', -0.14)" aria-label="缩小首页地图">−</button>
+                <button type="button" onclick="zoomMap('hero', 0)" aria-label="重置首页地图缩放">⌖</button>
+              </div>
+            </div>
+
+            <!-- 移至地图下方，彻底不遮挡任何大陆板块 -->
+            <div class="hero-map-toolbar">
+              <div class="pill-tabs" id="hero-layer-list" style="gap:6px;">
+                <button type="button" class="pill-tab active" style="padding:5px 12px; font-size:12px;" data-layer="usage" onclick="selectHeroLayer('usage')" data-i18n="layer_use">农药施用量</button>
+                <button type="button" class="pill-tab" style="padding:5px 12px; font-size:12px;" data-layer="mon" onclick="selectHeroLayer('mon')" data-i18n="layer_occ">环境水体赋存</button>
+                <button type="button" class="pill-tab" style="padding:5px 12px; font-size:12px;" data-layer="reg" onclick="selectHeroLayer('reg')" data-i18n="layer_reg">全球监管状态</button>
+                <button type="button" class="pill-tab" style="padding:5px 12px; font-size:12px;" data-layer="ecotox" onclick="selectHeroLayer('ecotox')" data-i18n="layer_tox">生态毒理效应</button>
+              </div>
+              <div class="hero-legend-inline">
+                <span id="hero-legend-min">Lower</span>
+                <div id="hero-legend-bar" class="legend-bar"></div>
+                <span id="hero-legend-max">Higher</span>
+              </div>
+            </div>
+            <div id="hero-layer-caption" style="font-size:11.5px; color:var(--ink-muted); padding:0 4px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- The Atlas in Numbers -->
+      <div class="wrap">
+        <div class="numbers-band">
+          <div class="numbers-lead font-editorial">The Atlas<br><em>in Numbers</em></div>
+          <div class="numbers-grid" id="home-numbers-grid"></div>
+          <div style="display:flex; align-items:center; gap:14px; font-size:11.5px; color:var(--ink-faint);">
+            <span>Last Updated: Dec 2026</span>
+            <button type="button" class="btn-paper btn-sm" onclick="navigate('regions')" data-i18n="browse_regions">国家/地区档案 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explore the Data -->
+      <div class="wrap">
+        <div class="explore-band">
+          <div>
+            <div class="kicker">EXPLORE THE DATA</div>
+            <h2 class="font-editorial" style="font-size:30px; line-height:1.15; margin:10px 0 12px; color:var(--ink);" data-i18n-html="three_dim_title">
+              Three dimensions<br><em style="font-weight:400; color:#2D4F3F;">of pesticide intelligence.</em>
+            </h2>
+            <p style="font-size:12.5px; color:var(--ink-muted); margin:0 0 18px;" data-i18n="dim_desc">
+              从全球施用格局到环境赋存与生态毒理效应，多维度呈现严谨可溯源的科学数据。
+            </p>
+            <button type="button" class="btn-forest" onclick="navigate('atlas')"><span data-i18n="start_exp">开始探索</span> →</button>
+          </div>
+
+          <div class="dim-cards">
+            <div class="soft-card soft-card-hover dim-card" onclick="navigate('atlas', {layer:'usage'})">
+              <img src="assets/theme_use_1796133630087.jpg" alt="Pesticide Use" />
+              <div class="dim-card-body">
+                <div>
+                  <div class="font-editorial" style="font-size:15.5px; color:var(--ink);"><span style="color:var(--ink-faint);">01 /</span> Pesticide Use</div>
+                  <p style="font-size:11.8px; color:var(--ink-muted); margin:6px 0 0;" data-i18n="card_use_desc">区域与县级长期施用强度及 2015 口径断层追踪。</p>
+                </div>
+                <div style="font-size:11.8px; font-weight:600; color:var(--forest); padding-top:8px;" data-i18n="card_use_cta">探索施用量 →</div>
+              </div>
+            </div>
+
+            <div class="soft-card soft-card-hover dim-card" onclick="navigate('compare', {tab:'long'})">
+              <img src="assets/theme_occurrence_1796133651790.jpg" alt="Environmental Occurrence" />
+              <div class="dim-card-body">
+                <div>
+                  <div class="font-editorial" style="font-size:15.5px; color:var(--ink);"><span style="color:var(--ink-faint);">02 /</span> Environmental Occurrence</div>
+                  <p style="font-size:11.8px; color:var(--ink-muted); margin:6px 0 0;" data-i18n="card_occ_desc">水体单点实测、母体与代谢物共现及双轨 RQ 评估。</p>
+                </div>
+                <div style="font-size:11.8px; font-weight:600; color:var(--forest); padding-top:8px;" data-i18n="card_occ_cta">探索环境赋存 →</div>
+              </div>
+            </div>
+
+            <div class="soft-card soft-card-hover dim-card" onclick="navigate('database', {dcTab:'lit-data'})">
+              <img src="assets/theme_ecotox_1796133645718.jpg" alt="Ecotoxicity" />
+              <div class="dim-card-body">
+                <div>
+                  <div class="font-editorial" style="font-size:15.5px; color:var(--ink);"><span style="color:var(--ink-faint);">03 /</span> Ecotoxicity</div>
+                  <p style="font-size:11.8px; color:var(--ink-muted); margin:6px 0 0;" data-i18n="card_tox_desc">原药与制剂毒性隔离、文献数据提取与 AOP 机制。</p>
+                </div>
+                <div style="font-size:11.8px; font-weight:600; color:var(--forest); padding-top:8px;" data-i18n="card_tox_cta">探索生态毒理 →</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Regulatory Timeline -->
+      <div class="wrap">
+        <div class="timeline-band">
+          <div style="padding-right:24px; border-right:1px solid var(--paper-line);">
+            <h2 class="font-editorial" style="font-size:23px; line-height:1.15; margin:0; color:var(--ink);">Regulatory<br><em style="font-weight:400; color:var(--forest-mid);">Timeline</em></h2>
+            <p style="font-size:11.5px; color:var(--ink-muted); margin:8px 0 0;" data-i18n="tl_desc">全球监管演变关键里程碑，严格区分公布日与生效日。</p>
+          </div>
+          <div class="h-timeline">
+            <div class="h-timeline-rail"><span style="color:#9AA9A0; font-size:14px; margin-right:-3px; margin-top:-2px;">›</span></div>
+            <div class="h-timeline-nodes">
+              <div class="h-node" onclick="navigate('regions', {regionId:'US'})">
+                <div style="font-size:12px; font-weight:600; color:var(--ink);">First Registration</div>
+                <div style="font-size:10.5px; color:var(--ink-faint); margin-top:2px;">1965 · US EPA</div>
+                <div class="h-node-dot" style="background:#A2B4A8;"></div>
+              </div>
+              <div class="h-node" onclick="navigate('regions', {regionId:'CN'})">
+                <div style="font-size:12px; font-weight:600; color:var(--ink);">Vegetable Ban</div>
+                <div style="font-size:10.5px; color:var(--ink-faint); margin-top:2px;">2016 · China MARA</div>
+                <div class="h-node-dot" style="background:#87A192;"></div>
+              </div>
+              <div class="h-node" onclick="navigate('regions', {regionId:'EU_27'})">
+                <div style="font-size:12px; font-weight:600; color:var(--ink);">POEA Ban</div>
+                <div style="font-size:10.5px; color:var(--ink-faint); margin-top:2px;">2021 · EU 2021/383</div>
+                <div class="h-node-dot" style="background:#688977;"></div>
+              </div>
+              <div class="h-node" onclick="navigate('regions', {regionId:'EU_27'})">
+                <div style="font-size:12px; font-weight:600; color:var(--ink);">10-yr Renewal</div>
+                <div style="font-size:10.5px; color:var(--ink-faint); margin-top:2px;">2023 · EU Glyphosate</div>
+                <div class="h-node-dot" style="background:#446D58;"></div>
+              </div>
+              <div class="h-node latest" onclick="navigate('regions', {regionId:'GLOBAL'})">
+                <div style="font-size:12px; font-weight:600; color:var(--forest);">Stockholm Annex A</div>
+                <div style="font-size:10.5px; color:var(--ink-faint); margin-top:2px;">2026-12-16 Effective</div>
+                <div class="h-node-dot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Substances | Advanced Features -->
+      <div class="wrap">
+        <div class="featured-band">
+          <div>
+            <h2 class="font-editorial" style="font-size:23px; line-height:1.15; margin:0; color:var(--ink);">Featured<br><em style="font-weight:400; color:var(--forest-mid);">Substances</em></h2>
+            <p style="font-size:11.8px; color:var(--ink-muted); margin:8px 0 10px;" data-i18n="feat_desc">深入查看代表性农药的完整科学档案。</p>
+            <button type="button" class="btn-paper btn-sm" onclick="navigate('profile')" data-i18n="view_all">查看全部 →</button>
+          </div>
+
+          <div class="substance-cards">
+            <div class="soft-card soft-card-hover substance-card" onclick="navigate('profile', {aiId:'AI_CHLORPYRIFOS'})">
+              <svg viewBox="0 0 116 86" width="108" height="78" style="flex-shrink:0; color:#26362E;" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                <polygon points="34,26 48,18 62,26 62,42 48,50 34,42"/>
+                <line x1="38" y1="28" x2="48" y2="22"/>
+                <line x1="58" y1="28" x2="58" y2="40"/>
+                <line x1="34" y1="26" x2="22" y2="20"/><text x="7" y="21" font-size="8.5" fill="currentColor" stroke="none">Cl</text>
+                <line x1="34" y1="42" x2="22" y2="49"/><text x="7" y="54" font-size="8.5" fill="currentColor" stroke="none">Cl</text>
+                <line x1="48" y1="50" x2="48" y2="63"/><text x="43" y="73" font-size="8.5" fill="currentColor" stroke="none">Cl</text>
+                <line x1="62" y1="26" x2="74" y2="20"/><text x="75" y="22" font-size="8.5" fill="currentColor" stroke="none">O</text>
+                <line x1="83" y1="22" x2="91" y2="32"/><text x="89" y="42" font-size="8.5" fill="currentColor" stroke="none">P</text>
+                <line x1="96" y1="36" x2="106" y2="30"/><text x="106" y="30" font-size="7.5" fill="currentColor" stroke="none">S</text>
+                <line x1="92" y1="45" x2="87" y2="58"/><line x1="96" y1="44" x2="106" y2="54"/>
+              </svg>
+              <div>
+                <div class="font-editorial" style="font-size:19px; color:var(--ink);">Chlorpyrifos</div>
+                <div style="font-size:11.8px; color:var(--ink-muted); margin-top:2px;">毒死蜱 · Organophosphate</div>
+                <div style="font-size:12px; font-weight:600; color:var(--forest); margin-top:10px;" data-i18n="view_profile">查看档案 →</div>
+              </div>
+            </div>
+
+            <div class="soft-card soft-card-hover substance-card" onclick="navigate('profile', {aiId:'AI_GLYPHOSATE'})">
+              <svg viewBox="0 0 116 86" width="108" height="78" style="flex-shrink:0; color:#26362E;" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                <text x="4" y="45" font-size="8.5" fill="currentColor" stroke="none">HO</text>
+                <line x1="19" y1="42" x2="32" y2="34"/>
+                <line x1="30" y1="34" x2="30" y2="20"/><line x1="34" y1="34" x2="34" y2="20"/>
+                <text x="28" y="16" font-size="8.5" fill="currentColor" stroke="none">O</text>
+                <line x1="32" y1="34" x2="46" y2="44"/>
+                <line x1="46" y1="44" x2="58" y2="36"/><text x="58" y="37" font-size="8.5" fill="currentColor" stroke="none">NH</text>
+                <line x1="71" y1="36" x2="83" y2="45"/>
+                <line x1="83" y1="45" x2="93" y2="38"/><text x="93" y="40" font-size="8.5" fill="currentColor" stroke="none">P</text>
+                <line x1="96" y1="30" x2="96" y2="18"/><text x="92" y="15" font-size="7.5" fill="currentColor" stroke="none">O</text>
+                <line x1="96" y1="44" x2="96" y2="56"/><text x="89" y="66" font-size="7.5" fill="currentColor" stroke="none">OH</text>
+              </svg>
+              <div>
+                <div class="font-editorial" style="font-size:19px; color:var(--ink);">Glyphosate</div>
+                <div style="font-size:11.8px; color:var(--ink-muted); margin-top:2px;">草甘膦 · Organophosphonate</div>
+                <div style="font-size:12px; font-weight:600; color:var(--forest); margin-top:10px;" data-i18n="view_profile">查看档案 →</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="advanced-col">
+            <div class="font-editorial" style="font-size:19px; color:var(--ink);">Advanced Features</div>
+            <div style="font-size:11.8px; color:var(--ink-muted); margin-top:2px;" data-i18n="adv_desc">面向科研的深度对比与数据溯源工具</div>
+            <div class="advanced-grid">
+              <div class="adv-item" onclick="navigate('compare', {tab:'cross'})">
+                <svg width="24" height="24" fill="none" stroke="#214234" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 010 18M12 3a13 13 0 000 18"/></svg>
+                <div style="font-size:11.5px; font-weight:550; margin-top:6px; line-height:1.35;">Multi-EQS<br>RQ Compare ›</div>
+              </div>
+              <div class="adv-item" onclick="navigate('regions')">
+                <svg width="24" height="24" fill="none" stroke="#214234" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3V7z"/><path d="M9 4v13M15 7v13"/></svg>
+                <div style="font-size:11.5px; font-weight:550; margin-top:6px; line-height:1.35;">Country<br>Profiles ›</div>
+              </div>
+              <div class="adv-item" onclick="navigate('database', {dcTab:'lit-data'})">
+                <svg width="24" height="24" fill="none" stroke="#214234" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/></svg>
+                <div style="font-size:11.5px; font-weight:550; margin-top:6px; line-height:1.35;">Literature<br>Data Pool ›</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 02 全球图谱 GLOBAL ATLAS ==================== -->
+    <section id="page-atlas" class="page-section" aria-label="全球图谱">
+      <div class="wrap page-pad">
+        <div class="page-head">
+          <div>
+            <div class="kicker">SPATIAL & TEMPORAL VISUALIZATION</div>
+            <h1 class="page-h1 font-editorial">Global <em>Pesticide Atlas</em></h1>
+          </div>
+          <div class="badge badge-warm" style="padding:7px 14px; font-size:12px;" data-i18n="atlas_rule">
+            监管状态、施用量与环境监测浓度严格分图层显示
+          </div>
+        </div>
+
+        <div class="soft-card" style="padding:26px 28px; margin-bottom:22px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding-bottom:18px; border-bottom:1px solid var(--paper-line);">
+            <div class="pill-tabs" id="atlas-layer-tabs">
+              <button type="button" class="pill-tab active" data-layer="reg" onclick="setAtlasLayer('reg')" data-i18n="atlas_l_reg">全球监管状态</button>
+              <button type="button" class="pill-tab" data-layer="usage" onclick="setAtlasLayer('usage')" data-i18n="atlas_l_use">施用量分布（美国县级序列）</button>
+              <button type="button" class="pill-tab" data-layer="mon" onclick="setAtlasLayer('mon')" data-i18n="atlas_l_mon">环境实测与区域快照</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+              <div id="atlas-usage-country-wrap" style="display:none; align-items:center; gap:8px;">
+                <span style="font-size:12px; color:var(--ink-muted);" data-i18n="atlas_country_lbl">国家视角：</span>
+                <select id="atlas-usage-country" class="field-select" style="width:190px; border-radius:99px;" aria-label="选择国家施用量热图视角" onchange="STATE.atlasUsageCountry=this.value; zoomMap('atlas', 0); renderAtlas();">
+                  <option value="GLOBAL">全球总览 (Global)</option>
+                  <option value="US">美国 · 分州热图 (US)</option>
+                </select>
+              </div>
+              <select id="atlas-ai-select" class="field-select" style="width:220px; border-radius:99px;" aria-label="选择农药" onchange="STATE.atlasSelectedRegion=null; renderAtlas()">
+                <option value="AI_CHLORPYRIFOS">毒死蜱 (Chlorpyrifos)</option>
+                <option value="AI_GLYPHOSATE">草甘膦 (Glyphosate)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="position:relative; padding:12px 0 6px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+            <div id="atlas-map-wrap" class="map-canvas-wrap" style="max-width:960px;">
+              <svg id="atlas-choropleth" class="choropleth-svg" viewBox="0 0 960 470" aria-label="全球图谱交互式热图"></svg>
+            </div>
+            <div class="glass-panel map-zoom-controls" style="bottom:14px;">
+              <button type="button" onclick="zoomMap('atlas', 0.14)" aria-label="放大全球图谱">+</button>
+              <button type="button" onclick="zoomMap('atlas', -0.14)" aria-label="缩小全球图谱">−</button>
+              <button type="button" onclick="zoomMap('atlas', 0)" aria-label="重置全球图谱缩放">⌖</button>
+            </div>
+          </div>
+
+          <div id="atlas-legend-strip" class="map-legend-strip"></div>
+
+          <div class="timeline-slider-box">
+            <div class="timeline-slider-head">
+              <span id="atlas-timeline-hint"></span>
+              <span style="display:inline-flex; align-items:center; gap:12px;">
+                <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:9px; height:9px; border-radius:50%; background:var(--forest); display:inline-block;"></span><span data-i18n="key_year_legend">关键事件/数据节点</span></span>
+                <span id="atlas-year-label" class="badge badge-solid-forest mono" style="font-size:12px;">2026</span>
+              </span>
+            </div>
+            <input id="atlas-year-slider" type="range" min="2013" max="2026" step="1" value="2026" aria-label="选择年份" style="width:100%; accent-color:var(--forest); cursor:pointer;" oninput="renderAtlas()" />
+            <div id="atlas-year-ticks" class="year-ticks"></div>
+          </div>
+        </div>
+
+        <div id="atlas-detail-panel"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 03 国家/地区档案 COUNTRY & REGION PROFILES ==================== -->
+    <section id="page-regions" class="page-section" aria-label="国家与地区档案">
+      <div class="wrap page-pad">
+        <div class="page-head">
+          <div>
+            <div class="kicker">COUNTRY & JURISDICTION ARCHIVE</div>
+            <h1 class="page-h1 font-editorial">Country <em>& Region Profiles</em></h1>
+          </div>
+          <div class="badge badge-forest" style="padding:7px 14px; font-size:12px;" data-i18n="region_bidirectional">
+            支持“从国家/地区出发 → 追踪国内各农药监管、用量、监测与文献”双向检索
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:18px;">
+          <input id="region-search-input" class="field-input" style="max-width:340px; border-radius:99px; padding-left:16px;" data-i18n-ph="region_search_ph" placeholder="检索国家或地区（如 美国、欧盟、中国、US、EU）..." oninput="renderRegionCards()" />
+          <div class="pill-tabs" id="region-quick-tabs"></div>
+        </div>
+
+        <div class="grid-4" id="region-cards-grid" style="margin-bottom:22px;"></div>
+        <div id="region-detail-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 04 农药档案 PESTICIDE PROFILE ==================== -->
+    <section id="page-profile" class="page-section" aria-label="农药档案">
+      <div class="wrap page-pad">
+        <div class="soft-card" style="padding:26px 28px; margin-bottom:22px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">
+          <div style="display:flex; align-items:center; gap:22px;">
+            <div id="profile-mol-box" style="width:104px; height:96px; border-radius:16px; background:var(--surface-warm); display:flex; align-items:center; justify-content:center; flex-shrink:0;"></div>
+            <div>
+              <div id="profile-badges" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;"></div>
+              <h1 id="profile-title" class="font-editorial" style="margin:0; font-size:32px; line-height:1.15;">—</h1>
+              <div id="profile-chem-line" class="mono" style="color:var(--ink-muted); margin-top:6px;"></div>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
+            <div class="pill-tabs" id="profile-ai-switcher"></div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-forest btn-sm" onclick="navigate('compare')" data-i18n="go_compare">进入对比分析</button>
+              <button type="button" class="btn-paper btn-sm" onclick="navigate('atlas')" data-i18n="go_atlas">查看空间图谱</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pill-tabs" id="profile-subtabs" style="margin-bottom:20px;">
+          <button type="button" class="pill-tab active" data-ptab="family" onclick="setProfileTab('family')" data-i18n="ptab_family">01 概览与实体家族</button>
+          <button type="button" class="pill-tab" data-ptab="physico" onclick="setProfileTab('physico')" data-i18n="ptab_physico">02 理化与环境归趋</button>
+          <button type="button" class="pill-tab" data-ptab="reg" onclick="setProfileTab('reg')" data-i18n="ptab_reg">03 全球监管时间线</button>
+          <button type="button" class="pill-tab" data-ptab="mon" onclick="setProfileTab('mon')" data-i18n="ptab_mon">04 用量、监测与多标准 RQ</button>
+          <button type="button" class="pill-tab" data-ptab="tox" onclick="setProfileTab('tox')" data-i18n="ptab_tox">05 毒理、AOP 与专题文献</button>
+        </div>
+
+        <div id="profile-pane-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 05 数据中心 DATA CENTER ==================== -->
+    <section id="page-database" class="page-section" aria-label="数据中心">
+      <div class="wrap page-pad">
+        <div class="page-head">
+          <div>
+            <div class="kicker">STRUCTURED SCIENTIFIC DATA CENTER</div>
+            <h1 class="page-h1 font-editorial">Data <em>Center</em></h1>
+          </div>
+          <div class="pill-tabs" id="dc-subtabs">
+            <button type="button" class="pill-tab active" data-dctab="lit-data" onclick="switchDcTab('lit-data')">
+              Literature-derived Data <span id="dc-cnt-lit" class="mono"></span>
+            </button>
+            <button type="button" class="pill-tab" data-dctab="unified" onclick="switchDcTab('unified')">
+              Ecotoxicity Unified <span id="dc-cnt-uni" class="mono"></span>
+            </button>
+            <button type="button" class="pill-tab" data-dctab="monitoring" onclick="switchDcTab('monitoring')">
+              Monitoring & Benchmarks <span id="dc-cnt-mon" class="mono"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 子视图 1：Literature-derived Data -->
+        <div id="dc-view-lit-data">
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px;">
+            <input id="dc-search-lit" class="field-input" style="flex:1; min-width:250px; border-radius:99px; padding-left:16px;" data-i18n-ph="dc_search_ph" placeholder="检索农药名称、CAS、物种拉丁名、指标、DOI 或原文摘录..." oninput="renderDcLitTable()" />
+            <label class="firewall-toggle">
+              <input type="checkbox" id="dc-toggle-unverified" onchange="onToggleUnverified()" />
+              <span data-i18n="dc_firewall_lbl">包含未审核文献数据（默认防火墙隔离）</span>
+            </label>
+            <button type="button" class="btn-paper btn-sm" onclick="resetDcFilters()" data-i18n="btn_reset">重置筛选</button>
+          </div>
+
+          <!-- 审核防火墙开启时的醒目警示横幅 -->
+          <div id="dc-unverified-banner" class="notice notice-amber" style="display:none;"></div>
+
+          <div class="dc-workspace">
+            <aside class="soft-card filter-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <strong style="font-size:13.5px; color:var(--ink);" data-i18n="dc_filter_title">多维科研筛选</strong>
+                <span id="dc-lit-match-count" class="badge badge-forest">0</span>
+              </div>
+              <div class="filter-group">
+                <label for="f-ai" data-i18n="fl_ai">农药有效成分</label>
+                <select id="f-ai" class="field-select" onchange="renderDcLitTable()"></select>
+              </div>
+              <div class="filter-group">
+                <label for="f-material" data-i18n="fl_mat">受试物类型（R1/R2 隔离）</label>
+                <select id="f-material" class="field-select" onchange="renderDcLitTable()"></select>
+              </div>
+              <div class="filter-group">
+                <label for="f-pattern" data-i18n="fl_pat">记录模式</label>
+                <select id="f-pattern" class="field-select" onchange="renderDcLitTable()"></select>
+              </div>
+              <div class="filter-group">
+                <label for="f-conc" data-i18n="fl_conc">浓度核验口径</label>
+                <select id="f-conc" class="field-select" onchange="renderDcLitTable()"></select>
+              </div>
+              <div class="filter-group">
+                <label for="f-status" data-i18n="fl_status">审核状态</label>
+                <select id="f-status" class="field-select" onchange="renderDcLitTable()"></select>
+              </div>
+              <div class="notice notice-forest" style="margin:10px 0 0; font-size:11.5px;" data-i18n="dc_tip">
+                点击任意数据行展开右侧原文证据抽屉；勾选复选框可加入底部比较篮自动检测口径冲突。
+              </div>
+            </aside>
+
+            <div class="table-wrap">
+              <table class="sci-table">
+                <thead>
+                  <tr>
+                    <th style="width:36px;" data-i18n="th_cmp">比对</th>
+                    <th data-i18n="th_pest">农药与受试物</th>
+                    <th data-i18n="th_spec">物种 / 世代</th>
+                    <th data-i18n="th_metric">终点与指标</th>
+                    <th data-i18n="th_raw">原始报告值</th>
+                    <th data-i18n="th_std">标准化值与口径</th>
+                    <th class="left" data-i18n="th_cond">暴露条件摘要</th>
+                    <th data-i18n="th_src">来源与定位</th>
+                    <th data-i18n="th_stat">审核状态</th>
+                  </tr>
+                </thead>
+                <tbody id="dc-lit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 子视图 2：Ecotoxicity Unified -->
+        <div id="dc-view-unified" style="display:none;">
+          <div class="soft-card" style="padding:22px 24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+              <div>
+                <h2 class="font-editorial" style="margin:0; font-size:20px;" data-i18n="uni_title">统一生态毒理视图（v_ecotox_unified）</h2>
+                <div style="font-size:12px; color:var(--ink-muted); margin-top:3px;" data-i18n="uni_sub">合并权威数据库与文献提取池，自动执行审核防火墙过滤与同源 DOI 去重折叠</div>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <select id="f-uni-ai" class="field-select" style="width:185px;" aria-label="筛选农药" onchange="renderDcUnifiedTable()"></select>
+                <select id="f-uni-origin" class="field-select" style="width:165px;" aria-label="筛选数据来源" onchange="renderDcUnifiedTable()"></select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="sci-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_origin">来源渠道</th>
+                    <th data-i18n="th_pest">农药与受试物</th>
+                    <th data-i18n="th_spec">物种</th>
+                    <th data-i18n="th_metric">效应类别 / 指标</th>
+                    <th data-i18n="th_raw">原始值</th>
+                    <th data-i18n="th_dur">暴露时长</th>
+                    <th class="left" data-i18n="th_ref">文献 / 来源引用</th>
+                    <th data-i18n="th_stat">去重与审核状态</th>
+                  </tr>
+                </thead>
+                <tbody id="dc-uni-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 子视图 3：Monitoring & Benchmarks -->
+        <div id="dc-view-monitoring" style="display:none;">
+          <div class="soft-card" style="padding:22px 24px; margin-bottom:20px;">
+            <h2 class="font-editorial" style="margin:0 0 4px; font-size:20px;" data-i18n="bm_title">多体系风险基准表（fact_risk_benchmarks · 16 条）</h2>
+            <div style="font-size:12px; color:var(--ink-muted); margin-bottom:14px;" data-i18n="bm_sub">强制锁定保护目标（饮用水源 vs 纯生态）与时间尺度（慢性 AA vs 急性 MAC）</div>
+            <div class="table-wrap">
+              <table class="sci-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_chem">化学实体</th>
+                    <th data-i18n="th_auth">监管机构</th>
+                    <th class="left" data-i18n="th_bm_name">基准名称</th>
+                    <th data-i18n="th_target">保护目标</th>
+                    <th data-i18n="th_scale">时间尺度</th>
+                    <th data-i18n="th_limit">限值 (µg/L)</th>
+                    <th data-i18n="th_eff_date">生效日期</th>
+                    <th data-i18n="th_citation">法规文号</th>
+                  </tr>
+                </thead>
+                <tbody id="dc-bm-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="soft-card" style="padding:22px 24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+              <div>
+                <h2 class="font-editorial" style="margin:0 0 4px; font-size:20px;" data-i18n="mon_title">WQP 地表水真阳性实测明细（322 条，已隔离 23 条伪 0 值）</h2>
+                <div style="font-size:12px; color:var(--ink-muted);" data-i18n="mon_sub">统一换算至 µg/L，同时保留原始报告值与单位便于溯源复核</div>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <select id="f-mon-chem" class="field-select" style="width:190px;" aria-label="筛选化学实体" onchange="renderDcMonitoringTable()"></select>
+                <select id="f-mon-state" class="field-select" style="width:125px;" aria-label="筛选州" onchange="renderDcMonitoringTable()"></select>
+                <span id="dc-mon-count" class="badge badge-forest"></span>
+              </div>
+            </div>
+            <div class="table-wrap" style="max-height:440px; overflow-y:auto;">
+              <table class="sci-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_chem">化学实体</th>
+                    <th data-i18n="th_state">州</th>
+                    <th data-i18n="th_sample_date">采样日期</th>
+                    <th class="left" data-i18n="th_site">监测站点</th>
+                    <th data-i18n="th_raw">原始值</th>
+                    <th data-i18n="th_std_conc">标准化浓度 (µg/L)</th>
+                    <th data-i18n="th_qc">质控标识</th>
+                  </tr>
+                </thead>
+                <tbody id="dc-mon-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 06 对比分析 COMPARE & ANALYZE ==================== -->
+    <section id="page-compare" class="page-section" aria-label="对比分析">
+      <div class="wrap page-pad">
+        <div class="page-head">
+          <div>
+            <div class="kicker">COMPARATIVE ANALYTICS</div>
+            <h1 class="page-h1 font-editorial">Compare <em>& Analyze</em></h1>
+          </div>
+          <div class="pill-tabs" id="compare-subtabs">
+            <button type="button" class="pill-tab active" data-ctab="cross" onclick="setCompareTab('cross')" data-i18n="ctab_cross">01 横向对比 · 多基准 RQ 与用量</button>
+            <button type="button" class="pill-tab" data-ctab="long" onclick="setCompareTab('long')" data-i18n="ctab_long">02 纵向与共现 · 草甘膦 / AMPA</button>
+            <button type="button" class="pill-tab" data-ctab="models" onclick="setCompareTab('models')" data-i18n="ctab_models">03 文献比较篮与统计方法</button>
+          </div>
+        </div>
+
+        <div id="compare-pane-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 07 方法与规范 METHODS & PROTOCOLS ==================== -->
+    <section id="page-methods" class="page-section" aria-label="方法与规范">
+      <div class="wrap page-pad">
+        <div class="page-head">
+          <div>
+            <div class="kicker">DATA GOVERNANCE & SCIENTIFIC RIGOR</div>
+            <h1 class="page-h1 font-editorial">Methods <em>& Protocols</em></h1>
+          </div>
+          <span class="badge badge-forest" style="padding:7px 14px;" data-i18n="methods_qa_badge">20 / 20 自动化 QA 校验通过 · 0 外键冲突</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:22px;">
+          <div class="soft-card" style="padding:24px 26px;">
+            <div class="kicker">RISK QUOTIENT & DUAL-TRACK EQS</div>
+            <h2 class="font-editorial" style="margin:6px 0 10px; font-size:21px;" data-i18n="methods_rq_title">风险商（RQ）计算与保护目标锁定</h2>
+            <p style="font-size:13px; color:var(--ink-body); margin:0 0 12px;" data-i18n-html="methods_rq_desc">
+              风险商定义为环境实测标准化浓度与对应环境质量基准之比：<span class="mono">RQ = MEC (µg/L) / Benchmark (µg/L)</span>。
+              任何跨农药或跨区域 RQ 排序前，必须同时锁定<strong>保护目标（饮用水源 vs 淡水生态）</strong>与<strong>时间尺度（慢性年均 AA vs 急性峰值 MAC）</strong>。
+            </p>
+            <div class="notice notice-forest" style="margin:0;" data-i18n-html="methods_ae_note">
+              <strong>酸当量折算公式（R1）：</strong>多盐形态农药统一按分子量比值 <span class="mono">a.e. = MW(parent acid) / MW(salt)</span> 折算，如草甘膦异丙胺盐（0.7409）、钾盐（0.8161）、铵盐（0.9085）。
+            </div>
+          </div>
+
+          <div class="soft-card" style="padding:24px 26px;">
+            <div class="kicker">LITERATURE EXTRACTION FIREWALL</div>
+            <h2 class="font-editorial" style="margin:6px 0 10px; font-size:21px;" data-i18n="methods_lit_title">文献提取四层模型与审核防火墙</h2>
+            <p style="font-size:13px; color:var(--ink-body); margin:0 0 12px;" data-i18n-html="methods_lit_desc">
+              采用 <span class="mono">Publication → Experiment → Observation → Evidence</span> 四层关联结构。默认分析视图仅纳入权威库与 <strong>Verified / Revised</strong> 记录，并按 <span class="mono">DOI + chem_id + 物种 + 指标 + 时长</span> 自动折叠同源重复项。
+            </p>
+            <div class="notice notice-amber" style="margin:0;" data-i18n-html="methods_client_note">
+              <strong>数据读取层解耦架构：</strong>所有页面均经由独立 <span class="mono">AtlasDataClient</span> 接口读取数据并配置异常兜底，后续按模块拆分异步加载或接入动态服务时无需重构页面。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="font-editorial" style="font-size:22px; margin:0 0 14px;" data-i18n="methods_rules_title">七项数据库级清洗铁律（R1–R7）</h3>
+        <div class="grid-2" id="methods-rules-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 08 文献与资源 LITERATURE & RESOURCES ==================== -->
+    <section id="page-resources" class="page-section" aria-label="文献与资源">
+      <div class="wrap page-pad">
+        <div class="page-head">
+          <div>
+            <div class="kicker">CURATED LITERATURE & GLOBAL SOURCES</div>
+            <h1 class="page-h1 font-editorial">Literature <em>& Resources</em></h1>
+          </div>
+          <div class="pill-tabs" id="res-subtabs">
+            <button type="button" class="pill-tab active" data-restab="library" onclick="switchResTab('library')" data-i18n="res_lit">前沿文献目录 (85)</button>
+            <button type="button" class="pill-tab" data-restab="sources" onclick="switchResTab('sources')" data-i18n="res_src">全球数据源地图 (22)</button>
+          </div>
+        </div>
+
+        <div id="res-view-library">
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px;">
+            <input id="res-search-lit" class="field-input" style="flex:1; min-width:240px; border-radius:99px; padding-left:16px;" data-i18n-ph="res_search_ph" placeholder="检索文献标题、作者、期刊、PMID 或 DOI..." oninput="renderResourceLibrary()" />
+            <select id="res-f-ai" class="field-select" style="width:185px;" aria-label="按农药筛选文献" onchange="renderResourceLibrary()"></select>
+            <select id="res-f-topic" class="field-select" style="width:260px;" aria-label="按专题筛选文献" onchange="renderResourceLibrary()"></select>
+            <span id="res-lit-count" class="badge badge-forest"></span>
+          </div>
+          <div id="res-lit-list"></div>
+        </div>
+
+        <div id="res-view-sources" style="display:none;">
+          <div class="table-wrap">
+            <table class="sci-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_src_id">编号</th>
+                  <th class="left" data-i18n="th_src_name">数据源名称与机构</th>
+                  <th data-i18n="th_src_themes">覆盖主题</th>
+                  <th data-i18n="th_src_geo">地理范围</th>
+                  <th data-i18n="th_src_api">批量下载 / API</th>
+                  <th data-i18n="th_src_ver">本地实测状态</th>
+                  <th class="left" data-i18n="th_src_lim">主要局限与避坑说明</th>
+                </tr>
+              </thead>
+              <tbody id="res-sources-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 深森林绿压阵通栏页脚 -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" stroke="#DCE7E0" stroke-width="1.25" aria-hidden="true">
+          <circle cx="18" cy="18" r="14"/>
+          <ellipse cx="18" cy="18" rx="6.2" ry="14"/>
+          <line x1="4" y1="18" x2="32" y2="18"/>
+        </svg>
+        <div>
+          <div class="font-editorial" style="font-size:14.5px; font-weight:600;">PestiTox Atlas</div>
+          <div style="font-size:10.5px; opacity:0.72;">A Global Atlas of Pesticide Use & Ecotoxicity</div>
+        </div>
+      </div>
+      <div class="footer-links">
+        <button type="button" onclick="navigate('regions')" data-i18n="nav_regions">国家档案</button>
+        <button type="button" onclick="navigate('resources', {resTab:'sources'})" data-i18n="ft_sources">全球数据源</button>
+        <button type="button" onclick="navigate('methods')" data-i18n="ft_methods">方法与质控</button>
+        <button type="button" onclick="navigate('database')" data-i18n="ft_db">数据中心</button>
+        <button type="button" onclick="navigate('resources', {resTab:'library'})" data-i18n="ft_lit">前沿文献</button>
+      </div>
+      <div class="font-editorial" style="font-style:italic; font-size:14px; color:#CBE0D3;">Open Science. A Healthier Planet.</div>
+    </div>
+  </footer>
+
+  <!-- 右侧原文证据详情抽屉 -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside id="evidence-drawer" class="drawer" aria-label="单条记录详情与原文证据">
+    <div class="drawer-head">
+      <div>
+        <div id="drawer-kicker" class="mono" style="color:var(--ink-faint);"></div>
+        <h3 id="drawer-title" class="font-editorial" style="margin:3px 0 0; font-size:19px;">记录详情</h3>
+      </div>
+      <button type="button" class="btn-paper btn-sm" onclick="closeDrawer()" aria-label="关闭证据详情抽屉"><span data-i18n="btn_close">关闭</span> ✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- 底部比较篮悬浮条 -->
+  <div id="compare-bar" class="compare-bar" role="region" aria-label="文献数据比较篮">
+    <span><span data-i18n="cmp_bar_lbl">已加入比较篮：</span><strong id="compare-bar-cnt">0</strong></span>
+    <button type="button" class="btn-paper btn-sm" onclick="openCompareModal()" data-i18n="cmp_bar_open">打开口径核查与对比</button>
+    <button type="button" class="btn-sm" style="background:rgba(255,255,255,0.14); color:#fff; border:1px solid rgba(255,255,255,0.3); border-radius:99px; cursor:pointer;" onclick="clearCompareBasket()" data-i18n="btn_clear">清空</button>
+  </div>
+
+  <!-- 比较篮弹窗 -->
+  <div id="compare-modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeCompareModal()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title">
+      <div class="modal-head">
+        <h3 id="compare-modal-title" class="font-editorial" style="margin:0; font-size:18px;" data-i18n="cmp_modal_title">Compare & Analyze · 文献提取记录口径核查与对比</h3>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-paper btn-sm" onclick="clearCompareBasket(); closeCompareModal();" data-i18n="btn_clear">清空</button>
+          <button type="button" class="btn-paper btn-sm" onclick="closeCompareModal()" aria-label="关闭比较弹窗"><span data-i18n="btn_close">关闭</span> ✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="compare-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 通用 SVG 悬浮提示 -->
+  <div id="svg-tooltip" class="svg-tooltip" role="tooltip"></div>
+
+  <script src="data/atlas_demo_bundle.js?v=20261202f"></script>
+  <script src="data-client.js?v=20261202f"></script>
+  <script src="world-map-data.js?v=20261202f"></script>
+  <script src="us-states-map.js?v=20261202f"></script>
+  <script src="app.js?v=20261202f"></script>
+</body>
+</html>
